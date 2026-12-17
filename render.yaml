@@ -1,0 +1,20 @@
+# Render Blueprint: izveido tīmekļa servisu (lapa + MCP) un bezmaksas PostgreSQL datubāzi.
+databases:
+  - name: serviss-db
+    plan: free
+    databaseName: serviss
+    user: serviss
+
+services:
+  - type: web
+    name: autoserviss
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: serviss-db
+          property: connectionString

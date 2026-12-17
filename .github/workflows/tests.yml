@@ -1,0 +1,26 @@
+name: Testi
+
+on: [push, pull_request]
+
+jobs:
+  testi:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: serviss
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Īslaicīga testu datubāze bez paroles (pastāv tikai šī darba laikā)
+      DATABASE_URL: postgresql://postgres@localhost:5432/serviss
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
