@@ -76,3 +76,26 @@ def atjauninat_pasutijumu(pasutijuma_id, d):
         {**d, "id": pasutijuma_id}, readonly=False,
     )
     return bool(rindas)
+
+
+def atvertie_pasutijumi(prioritate=None):
+    """Visi nepabeigtie pasūtījumi (statuss nav 'pabeigts'), steidzamie vispirms."""
+    if prioritate:
+        return query(
+            f"{SELECT_PASUTIJUMS} WHERE p.statuss <> 'pabeigts' AND p.prioritate = %s {SECIBA}", (prioritate,)
+        )
+    return query(f"{SELECT_PASUTIJUMS} WHERE p.statuss <> 'pabeigts' {SECIBA}")
+
+
+def meistara_darbi(vards, ieskaitot_pabeigtos=False):
+    """Meistara pasūtījumi pēc vārda (daļēja sakritība, bez burtu reģistra)."""
+    nosacijums = "" if ieskaitot_pabeigtos else "AND p.statuss <> 'pabeigts'"
+    return query(f"{SELECT_PASUTIJUMS} WHERE m.vards ILIKE %s {nosacijums} {SECIBA}", (f"%{vards.strip()}%",))
+
+
+def pec_numura(numurs):
+    """Pasūtījumi pēc auto numura (neatkarīgi no burtu reģistra un atstarpēm)."""
+    tirs = numurs.strip().upper().replace(" ", "")
+    return query(
+        f"{SELECT_PASUTIJUMS} WHERE upper(replace(p.auto_numurs, ' ', '')) = %s {SECIBA}", (tirs,)
+    )

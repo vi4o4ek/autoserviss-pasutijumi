@@ -12,6 +12,7 @@ from fastapi.templating import Jinja2Templates
 from . import queries
 from .config import PRIORITATES, STATUSI
 from .db import close_pool, init_db
+from .mcp_server import mcp
 from .validation import parbaudit
 
 BASE = Path(__file__).resolve().parent.parent
@@ -22,10 +23,12 @@ templates.env.globals.update(STATUSI=STATUSI, PRIORITATES=PRIORITATES)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    yield
+    async with mcp.session_manager.run():
+        yield
     close_pool()
 
 
+mcp_app = mcp.streamable_http_app()  # jāizveido pirms lifespan startē (izveido session_manager)
 app = FastAPI(title="Autoservisa pasūtījumu uzskaite", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
 
@@ -116,3 +119,7 @@ async def saglabat(request: Request, pasutijuma_id: int):
         return _forma(request, forma, kludas, status_code=422, pasutijuma_id=pasutijuma_id)
     queries.atjauninat_pasutijumu(pasutijuma_id, tiri)
     return RedirectResponse(f"/pasutijumi/{pasutijuma_id}?saglabats=1", status_code=303)
+
+
+# MCP serveris pieejams adresē /mcp. Montējam pašās beigās, lai tas netraucē lapas adresēm.
+app.mount("/", mcp_app)
