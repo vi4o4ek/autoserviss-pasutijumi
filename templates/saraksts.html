@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Pasūtījumi{% endblock %}
+{% block content %}
+<h1>Remonta pasūtījumi</h1>
+
+<form class="atlase" method="get" action="/pasutijumi">
+  <input type="search" name="q" value="{{ q }}" placeholder="Meklēt pēc numura, markas vai problēmas">
+  <select name="statuss">
+    <option value="">Visi statusi</option>
+    {% for kods, nosaukums in STATUSI.items() %}
+      <option value="{{ kods }}" {{ 'selected' if statuss == kods }}>{{ nosaukums }}</option>
+    {% endfor %}
+  </select>
+  <select name="meistars">
+    <option value="">Visi meistari</option>
+    {% for m in meistari %}
+      <option value="{{ m.id }}" {{ 'selected' if meistars == m.id|string }}>{{ m.vards }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Meklēt</button>
+  {% if q or statuss or meistars %}<a href="/pasutijumi">Notīrīt</a>{% endif %}
+</form>
+
+<p class="skaits">Atrasti: {{ rindas|length }}</p>
+
+{% if rindas %}
+<div class="tabula-ap">
+<table>
+  <thead>
+    <tr><th>Numurs</th><th>Auto</th><th>Problēma</th><th>Statuss</th><th>Prioritāte</th><th>Meistars</th><th>Cena</th></tr>
+  </thead>
+  <tbody>
+  {% for p in rindas %}
+    <tr>
+      <td data-label="Numurs"><a href="/pasutijumi/{{ p.id }}">{{ p.auto_numurs }}</a></td>
+      <td data-label="Auto">{{ p.marka }}</td>
+      <td data-label="Problēma">{{ p.problema }}</td>
+      <td data-label="Statuss"><span class="zime st-{{ p.statuss }}">{{ STATUSI[p.statuss] }}</span></td>
+      <td data-label="Prioritāte"><span class="zime pr-{{ p.prioritate }}">{{ PRIORITATES[p.prioritate] }}</span></td>
+      <td data-label="Meistars">{{ p.meistars }}</td>
+      <td data-label="Cena">{{ "%.2f"|format(p.cena) }} €</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="tukss">Nekas netika atrasts. Pamēģini citu meklēšanas vārdu vai noņem atlasi.</p>
+{% endif %}
+{% endblock %}

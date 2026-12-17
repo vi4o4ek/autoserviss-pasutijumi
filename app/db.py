@@ -38,3 +38,10 @@ def init_db():
         conn.read_only = False
         conn.execute(schema)
         seed(conn)
+
+
+def close_pool():
+    global _pool
+    if _pool is not None:
+        _pool.close()
+        _pool = None

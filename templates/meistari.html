@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Meistari{% endblock %}
+{% block content %}
+<h1>Meistari</h1>
+<div class="tabula-ap">
+<table>
+  <thead><tr><th>Vārds</th><th>Specializācija</th><th>Atvērtie darbi</th></tr></thead>
+  <tbody>
+  {% for m in meistari %}
+    <tr>
+      <td data-label="Vārds"><a href="/pasutijumi?meistars={{ m.id }}">{{ m.vards }}</a></td>
+      <td data-label="Specializācija">{{ m.specializacija }}</td>
+      <td data-label="Atvērtie darbi">{{ m.atvertie }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
