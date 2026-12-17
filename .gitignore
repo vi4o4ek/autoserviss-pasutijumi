@@ -1,0 +1,11 @@
+# Virtuālā vide un kešatmiņa
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Slepenības: nekad nedrīkst nonākt Git
+.env
+.env.*
+*.pem
+*.key
