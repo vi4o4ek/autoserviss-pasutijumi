@@ -39,5 +39,5 @@ def test_nezinams_meistars_un_statuss():
 
 def test_tuksa_problema_un_nederigs_datums():
     _, kludas = parbaudit({**DERIGS, "problema": " ", "datums": "32.13.2026"}, MEISTARI)
-    assert any("Problēmas apraksts" in k for k in kludas)
+    assert any("Problēmas aprakstam" in k for k in kludas)
     assert any("Datumam" in k for k in kludas)
