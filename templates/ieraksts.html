@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Pasūtījums {{ p.auto_numurs }}{% endblock %}
+{% block content %}
+<p><a href="/pasutijumi">← Atpakaļ uz sarakstu</a></p>
+<h1>Pasūtījums {{ p.auto_numurs }}</h1>
+{% if saglabats %}<div class="zinojums">Izmaiņas ir saglabātas.</div>{% endif %}
+<div class="karte">
+  <dl class="dati">
+    <dt>Auto numurs</dt><dd>{{ p.auto_numurs }}</dd>
+    <dt>Marka</dt><dd>{{ p.marka }}</dd>
+    <dt>Problēma</dt><dd>{{ p.problema }}</dd>
+    <dt>Statuss</dt><dd><span class="zime st-{{ p.statuss }}">{{ STATUSI[p.statuss] }}</span></dd>
+    <dt>Prioritāte</dt><dd><span class="zime pr-{{ p.prioritate }}">{{ PRIORITATES[p.prioritate] }}</span></dd>
+    <dt>Meistars</dt><dd><a href="/pasutijumi?meistars={{ p.meistara_id }}">{{ p.meistars }}</a></dd>
+    <dt>Cena</dt><dd>{{ "%.2f"|format(p.cena) }} €</dd>
+    <dt>Datums</dt><dd>{{ p.datums.strftime("%d.%m.%Y") }}</dd>
+  </dl>
+  <div class="darbibas">
+    <a class="poga" href="/pasutijumi/{{ p.id }}/labot">Labot</a>
+    <a class="poga otra" href="/pasutijumi">Uz sarakstu</a>
+  </div>
+</div>
+{% endblock %}

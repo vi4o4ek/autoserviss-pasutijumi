@@ -43,3 +43,9 @@ def pasutijumi_saraksts(q=None, statuss=None, meistars_id=None):
         params.append(meistars_id)
     where = ("WHERE " + " AND ".join(nosacijumi)) if nosacijumi else ""
     return query(f"{SELECT_PASUTIJUMS} {where} {SECIBA}", params)
+
+
+def pasutijums(pasutijuma_id):
+    """Viens pasūtījums pēc id (vai None)."""
+    rindas = query(f"{SELECT_PASUTIJUMS} WHERE p.id = %s", (pasutijuma_id,))
+    return rindas[0] if rindas else None

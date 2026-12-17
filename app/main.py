@@ -2,7 +2,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -55,3 +55,11 @@ def pasutijumu_saraksts(request: Request, q: str = "", statuss: str = "", meista
 @app.get("/meistari")
 def meistaru_saraksts(request: Request):
     return templates.TemplateResponse(request, "meistari.html", {"meistari": queries.meistari_saraksts()})
+
+
+@app.get("/pasutijumi/{pasutijuma_id}")
+def pasutijuma_skats(request: Request, pasutijuma_id: int, saglabats: int = 0):
+    p = queries.pasutijums(pasutijuma_id)
+    if p is None:
+        raise HTTPException(status_code=404, detail="Pasūtījums nav atrasts")
+    return templates.TemplateResponse(request, "ieraksts.html", {"p": p, "saglabats": saglabats})
