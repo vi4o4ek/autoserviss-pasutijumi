@@ -49,3 +49,30 @@ def pasutijums(pasutijuma_id):
     """Viens pasūtījums pēc id (vai None)."""
     rindas = query(f"{SELECT_PASUTIJUMS} WHERE p.id = %s", (pasutijuma_id,))
     return rindas[0] if rindas else None
+
+
+def meistaru_idi():
+    return {m["id"] for m in query("SELECT id FROM meistari")}
+
+
+def izveidot_pasutijumu(d):
+    """Pievieno jaunu pasūtījumu un atgriež tā id. Dati jau ir pārbaudīti (validation.py)."""
+    rindas = query(
+        """INSERT INTO pasutijumi (auto_numurs, marka, problema, statuss, prioritate, cena, datums, meistara_id)
+           VALUES (%(auto_numurs)s, %(marka)s, %(problema)s, %(statuss)s, %(prioritate)s, %(cena)s, %(datums)s, %(meistara_id)s)
+           RETURNING id""",
+        d, readonly=False,
+    )
+    return rindas[0]["id"]
+
+
+def atjauninat_pasutijumu(pasutijuma_id, d):
+    """Atjaunina esošu pasūtījumu. Atgriež True, ja ieraksts eksistēja."""
+    rindas = query(
+        """UPDATE pasutijumi SET auto_numurs=%(auto_numurs)s, marka=%(marka)s, problema=%(problema)s,
+               statuss=%(statuss)s, prioritate=%(prioritate)s, cena=%(cena)s, datums=%(datums)s,
+               meistara_id=%(meistara_id)s
+           WHERE id=%(id)s RETURNING id""",
+        {**d, "id": pasutijuma_id}, readonly=False,
+    )
+    return bool(rindas)

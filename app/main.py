@@ -2,6 +2,8 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+from datetime import date
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -10,6 +12,7 @@ from fastapi.templating import Jinja2Templates
 from . import queries
 from .config import PRIORITATES, STATUSI
 from .db import close_pool, init_db
+from .validation import parbaudit
 
 BASE = Path(__file__).resolve().parent.parent
 templates = Jinja2Templates(directory=str(BASE / "templates"))
@@ -57,9 +60,59 @@ def meistaru_saraksts(request: Request):
     return templates.TemplateResponse(request, "meistari.html", {"meistari": queries.meistari_saraksts()})
 
 
-@app.get("/pasutijumi/{pasutijuma_id}")
+@app.get("/pasutijumi/{pasutijuma_id:int}")
 def pasutijuma_skats(request: Request, pasutijuma_id: int, saglabats: int = 0):
     p = queries.pasutijums(pasutijuma_id)
     if p is None:
         raise HTTPException(status_code=404, detail="Pasūtījums nav atrasts")
     return templates.TemplateResponse(request, "ieraksts.html", {"p": p, "saglabats": saglabats})
+
+
+def _forma(request, forma, kludas, status_code=200, pasutijuma_id=None):
+    return templates.TemplateResponse(
+        request, "forma.html",
+        {"f": forma, "kludas": kludas, "meistari": queries.meistari_saraksts(), "pasutijuma_id": pasutijuma_id},
+        status_code=status_code,
+    )
+
+
+async def _nolasit_formu(request: Request) -> dict:
+    dati = await request.form()
+    return {k: str(v) for k, v in dati.items()}
+
+
+@app.get("/pasutijumi/jauns")
+def jauna_forma(request: Request):
+    sakuma = {"statuss": "atverts", "prioritate": "normala", "datums": date.today().isoformat()}
+    return _forma(request, sakuma, [])
+
+
+@app.post("/pasutijumi")
+async def izveidot(request: Request):
+    forma = await _nolasit_formu(request)
+    tiri, kludas = parbaudit(forma, queries.meistaru_idi())
+    if kludas:
+        return _forma(request, forma, kludas, status_code=422)
+    jaunais_id = queries.izveidot_pasutijumu(tiri)
+    return RedirectResponse(f"/pasutijumi/{jaunais_id}?saglabats=1", status_code=303)
+
+
+@app.get("/pasutijumi/{pasutijuma_id:int}/labot")
+def labosanas_forma(request: Request, pasutijuma_id: int):
+    p = queries.pasutijums(pasutijuma_id)
+    if p is None:
+        raise HTTPException(status_code=404, detail="Pasūtījums nav atrasts")
+    forma = {**p, "cena": f"{p['cena']:.2f}", "datums": p["datums"].isoformat(), "meistara_id": str(p["meistara_id"])}
+    return _forma(request, forma, [], pasutijuma_id=pasutijuma_id)
+
+
+@app.post("/pasutijumi/{pasutijuma_id:int}")
+async def saglabat(request: Request, pasutijuma_id: int):
+    if queries.pasutijums(pasutijuma_id) is None:
+        raise HTTPException(status_code=404, detail="Pasūtījums nav atrasts")
+    forma = await _nolasit_formu(request)
+    tiri, kludas = parbaudit(forma, queries.meistaru_idi())
+    if kludas:
+        return _forma(request, forma, kludas, status_code=422, pasutijuma_id=pasutijuma_id)
+    queries.atjauninat_pasutijumu(pasutijuma_id, tiri)
+    return RedirectResponse(f"/pasutijumi/{pasutijuma_id}?saglabats=1", status_code=303)

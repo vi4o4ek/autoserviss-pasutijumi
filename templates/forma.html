@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ "Labot pasūtījumu" if pasutijuma_id else "Jauns pasūtījums" }}{% endblock %}
+{% block content %}
+<p><a href="{{ '/pasutijumi/' ~ pasutijuma_id if pasutijuma_id else '/pasutijumi' }}">← Atpakaļ</a></p>
+<h1>{{ "Labot pasūtījumu" if pasutijuma_id else "Jauns pasūtījums" }}</h1>
+
+{% if kludas %}
+<div class="kludas" role="alert">
+  <strong>Ierakstu neizdevās saglabāt. Lūdzu, izlabo:</strong>
+  <ul>{% for k in kludas %}<li>{{ k }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form class="karte" method="post" action="{{ '/pasutijumi/' ~ pasutijuma_id if pasutijuma_id else '/pasutijumi' }}">
+  <div class="lauks">
+    <label for="auto_numurs">Auto numurs</label>
+    <input id="auto_numurs" name="auto_numurs" value="{{ f.auto_numurs or '' }}" placeholder="AB-1234" autocomplete="off">
+    <small>Formāts: 1–2 burti, domuzīme, 1–4 cipari.</small>
+  </div>
+  <div class="lauks">
+    <label for="marka">Marka un modelis</label>
+    <input id="marka" name="marka" value="{{ f.marka or '' }}" placeholder="Audi A4">
+  </div>
+  <div class="lauks">
+    <label for="problema">Problēma</label>
+    <textarea id="problema" name="problema" rows="3">{{ f.problema or '' }}</textarea>
+  </div>
+  <div class="lauks">
+    <label for="statuss">Statuss</label>
+    <select id="statuss" name="statuss">
+      {% for kods, nosaukums in STATUSI.items() %}
+        <option value="{{ kods }}" {{ 'selected' if f.statuss == kods }}>{{ nosaukums }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="lauks">
+    <label for="prioritate">Prioritāte</label>
+    <select id="prioritate" name="prioritate">
+      {% for kods, nosaukums in PRIORITATES.items() %}
+        <option value="{{ kods }}" {{ 'selected' if f.prioritate == kods }}>{{ nosaukums }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="lauks">
+    <label for="meistara_id">Meistars</label>
+    <select id="meistara_id" name="meistara_id">
+      <option value="">Izvēlies meistaru</option>
+      {% for m in meistari %}
+        <option value="{{ m.id }}" {{ 'selected' if f.meistara_id|string == m.id|string }}>{{ m.vards }} ({{ m.specializacija }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="lauks">
+    <label for="cena">Cena (€)</label>
+    <input id="cena" name="cena" value="{{ f.cena if f.cena is not none else '' }}" inputmode="decimal" placeholder="85.50">
+  </div>
+  <div class="lauks">
+    <label for="datums">Datums</label>
+    <input id="datums" name="datums" type="date" value="{{ f.datums or '' }}">
+  </div>
+  <div class="darbibas">
+    <button type="submit">Saglabāt</button>
+    <a class="poga otra" href="{{ '/pasutijumi/' ~ pasutijuma_id if pasutijuma_id else '/pasutijumi' }}">Atcelt</a>
+  </div>
+</form>
+{% endblock %}
