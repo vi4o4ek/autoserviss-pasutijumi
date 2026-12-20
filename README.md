@@ -1,5 +1,6 @@
 # Autoservisa remonta pasūtījumu uzskaite
 
+Autore: Viktorija Jefimova.
 Noslēguma darbs kursā "Mākslīgā intelekta pamati (MI programmatūras izstrādē)".
 Tīmekļa lietotne glabā autoservisa remonta pasūtījumus. **Cilvēks** tos redz un maina lapā, **Claude** tos nolasa caur MCP serveri. Abi izmanto vienu un to pašu datubāzi.
 
