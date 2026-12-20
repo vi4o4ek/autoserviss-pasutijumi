@@ -21,11 +21,16 @@ MI izveidoja trīs tikai lasošus rīkus (`atvertie_pasutijumi`, `meistara_darbi
 
 ## 4. posms. Publicēšana un MCP pārbaude
 
-_Jāpapildina pēc publicēšanas Render un savienotāja pievienošanas Claude (manas uzvednes un kļūdas, kas tur radīsies)._
+Atslēgas uzvednes un darbības:
+
+- "Kā ielikt projektu GitHub?" un "Kādas iestatījumus izvēlēties?": izveidoju publisku repozitoriju `autoserviss-pasutijumi` un augšupielādēju kodu ar vēsturi.
+- Pēc sarkanā krustiņa GitHub Actions es nosūtīju MI žurnāla kļūdu `No module named 'app'` un saņēmu risinājumu (fails `pytest.ini`). Failu izveidoju pats GitHub tīmekļa saskarnē.
+- Render: izveidoju Blueprint no repozitorija (`render.yaml`), tas izveidoja tīmekļa servisu un Postgres datubāzi. Adrese: https://autoserviss.onrender.com
+- Claude: pievienoju pielāgoto savienotāju ar adresi https://autoserviss.onrender.com/mcp un pārbaudīju piecus jautājumus. Datu maiņu veicu pats lapā (AB-1234 uz "Darbā", pēc tam uz "Pabeigts") un jautāju atkārtoti. Ekrānuzņēmumi: `docs/ekranuznemumi/1.png` līdz `5.png`.
 
 ## 5. posms. Apraksti un prezentācija
 
-_Jāpapildina._
+_Jāpapildina ar manām uzvednēm par aprakstiem un prezentāciju (tehniskais apraksts, lietotāja pamācība, slaidi)._
 
 ## MI kļūdas (vismaz 3)
 
@@ -35,4 +40,6 @@ _Jāpapildina._
 | 2 | MI uzrakstīja testu, kas meklēja tekstu "Problēmas apraksts", bet lapas paziņojums saka "Problēmas aprakstam jābūt…". Tests krita, un MI to saglabāja commit pirms palaišanas. | `pytest` parādīja 1 neizturētu testu no 6. | Labāju testa tekstu un veicu atsevišķu commit "Labots tests: kļūdas teksts sakrīt ar paziņojumu". |
 | 3 | MI pirmajā variantā pasūtījuma skatam izmantoja ceļu `/pasutijumi/{id}` bez tipa, tāpēc adrese `/pasutijumi/jauns` tiktu uztverta kā ID un dotu kļūdu 422, nevis formu. | Pārskatot maršrutus pirms formas pievienošanas, sapratu, ka adreses sakrīt. | Mainīju uz `/pasutijumi/{id:int}`; pēc tam pārbaudīju, ka `/pasutijumi/jauns` atver formu. |
 
-_Šeit pievieno kļūdas, ko pats pamani publicēšanas, MCP pārbaudes un aizstāvēšanas gaitā._
+| 4 | MI izveidoja GitHub Actions procesu, kas palaiž `pytest`, bet projekts nav uzstādīts kā pakotne, tāpēc `app` modulis netika atrasts. Lokāli testi strādāja ar `python -m pytest`. | GitHub repozitorijā parādījās sarkans krustiņš; atvēru Actions žurnālu un redzēju `ModuleNotFoundError: No module named 'app'`. | Pievienoju `pytest.ini` ar `pythonpath = .`; lokāli ar `pytest -q` izgāja 14 testi. |
+
+_Šeit pievieno kļūdas, ko pats pamani aizstāvēšanas gaitā._
